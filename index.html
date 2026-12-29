@@ -1,82 +1,196 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Кредиты • Мой план</title>
+<title>Мои кредиты</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#edf2f6;color:#15283c;font:15px 'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums}main,nav{max-width:520px;margin:auto}main{padding:24px 15px 115px}header,.line,button.row,nav,.tabs{display:flex;align-items:center;justify-content:space-between;gap:10px}h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:-.8px}h2{font-size:18px;margin:23px 3px 12px}small,.muted,label{display:block;color:#5c7085;font-size:13px;line-height:1.5}header small{margin-top:3px}button,input,select{font:inherit;color:inherit;border:0;background:white;border-radius:14px;padding:12px;cursor:pointer}button{font-weight:600}button:active{transform:scale(.985)}.card{background:white;border-radius:21px;padding:16px;margin:12px 0;box-shadow:0 3px 10px #13284805}.hero{position:relative;overflow:hidden;background:linear-gradient(116deg,#102d44,#07545b);color:white;padding:21px;margin-top:19px}.hero svg{position:absolute;right:-52px;top:-28px;width:208px;opacity:.4;pointer-events:none}.hero small{color:#c6dfe6}.big{font-size:clamp(25px,7.8vw,35px);letter-spacing:-1px;font-weight:650;margin:4px 0 19px;position:relative}.bar{height:6px;background:#ffffff36;border-radius:9px;overflow:hidden;margin:8px 0 16px}.bar div{height:100%;background:#69efcb}.hero .line{position:relative}.hero b{font-size:17px}.mint{color:#7bf6d6}.row{width:100%;text-align:left;padding:14px 0;border-radius:0;font-weight:400}.row+.row,.item+.item{border-top:1px solid #edf0f4}.row span:nth-child(2){flex:1}.row span:last-child{text-align:right}.logo{display:grid;place-items:center;border-radius:14px;background:#104ca8;color:white;font:bold 22px Arial;width:41px;height:41px;flex-shrink:0}.a{background:#ec443b;text-decoration:underline;text-underline-offset:3px}.list{padding:2px 14px}nav{position:fixed;bottom:0;left:0;right:0;background:white;border-radius:22px 22px 0 0;box-shadow:0 -4px 26px #102d440a;padding:9px 7px calc(10px + env(safe-area-inset-bottom));gap:0}nav button{flex:1;font-size:12px;color:#62758b;padding:8px 0}nav svg{display:block;margin:auto auto 4px;width:22px;height:22px}button.on,.light{background:#dcf6ef;color:#006754}.cta{display:block;width:100%;background:#007965;color:white;padding:15px;margin-top:13px}.tabs{gap:4px;background:#eaf0f4;border-radius:15px;padding:4px}.tabs button{flex:1;font-size:14px;background:transparent;padding:11px 3px}.tabs .on{background:white;box-shadow:0 1px 4px #20364912}.item{padding:13px 0}.item small{margin-top:5px}.right{text-align:right}input,select{width:100%;background:#f0f4f7;margin:6px 0 14px;font-size:16px}.green{color:#007763}.tag{border-radius:12px;background:#dcf6ef;padding:7px 10px;font-size:12px;color:#006754}p{line-height:1.55}.note{padding:3px 5px}button.row:hover{color:#007965}details{margin-top:12px}summary{cursor:pointer} @media(max-width:365px){body{font-size:13px}small{font-size:12px}.logo{width:32px;height:35px}.row{gap:6px!important}.hero{padding:16px}}
-</style>
-<script src="https://telegram.org/js/telegram-web-app.js?65"></script>
-</head><body><main id="view">Загружаем графики…</main><nav id="menu" hidden></nav>
+.hero{margin-top:14px}.hero .big{margin:3px 0 14px}.hero small{color:#c9ebe5}.hero .line{margin-top:9px}.hero b{font-size:15px}.line>*{min-width:0;overflow-wrap:anywhere}.stack{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stack button{padding:12px 4px;font-size:14px}nav button{font-size:13px}.pill{font-size:12px;color:#087563;background:#daf7ec;padding:4px 8px;border-radius:20px}.plan{background:#e6efff;color:#27549a}.skip{background:#f3e9d9;color:#88511e}.muted{font-weight:400}.warn{color:#935109;background:#fff1d9;padding:12px;border-radius:13px;font-size:14px;margin:12px 0}.danger{color:#aa3329}.row span{overflow-wrap:anywhere}h1{overflow-wrap:anywhere}dialog{border:none;width:min(96%,480px);border-radius:22px;color:inherit;padding:18px;max-height:91dvh}dialog::backdrop{background:#081b2f88}dialog h2{margin:0 0 14px}input,select{min-width:0;cursor:auto}.item b{font-size:14px}.compact{margin:10px 0;padding:12px}.compact select{margin:0}button:disabled{opacity:.5}#status{position:fixed;left:50%;transform:translateX(-50%);bottom:80px;background:#132d44;color:white;padding:13px;border-radius:15px;width:max-content;max-width:90%;z-index:4}#status:empty{display:none}.mini{padding:8px 11px}.row{gap:6px!important}.hero svg{opacity:.25}.hero .big{font-size:clamp(24px,7.5vw,34px)}.tabs{margin:12px 0}.line select{flex:1}summary{font-weight:600}.box{border-left:3px solid #07987c;padding-left:10px}body.busy{pointer-events:none;opacity:.7}
+</style><script src="https://telegram.org/js/telegram-web-app.js?65"></script></head>
+<body><main id="view">Загрузка…</main><nav hidden id="menu"></nav><dialog id="dlg"></dialog><div id="status"></div>
 <script>
-const endpoint='https://script.google.com/macros/s/AKfycbyXkOeycRBtw0zihrBvpCo1tgg3R8lTCIvFtn64_e53HosQgCPCeWRGri3vBdRiik8q/exec';
-const $=id=>document.getElementById(id);
-let loans=[],selected=0,month=0,months=[],mode=0,at=0,amount='10000',bank='Все';
-const rub=x=>x.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₽';
-const date=(s,m=false)=>new Date(s+'T12:00:00').toLocaleDateString('ru-RU',m?{month:'long',year:'numeric'}:{day:'numeric',month:'short',year:'numeric'}).replace(' г.','');
-const sum=(a,f)=>a.reduce((v,r)=>v+f(r),0);
-const paths=['M3 10l9-7 9 7v11h-6v-7H9v7H3Z','M3 6h18v15H3zM7 3v6m10-6v6M3 11h18M7 15h2m4 0h3','M4 3h16v18H4zM8 7h8m-8 5h1m5 0h1m-7 4h1m5 0h1'];
-function page(title,sub,body,n,back=false){
- $('view').innerHTML='<header><div><h1>'+title+'</h1><small>'+sub+'</small></div>'+(back?'<button onclick="home()">← Назад</button>':'<b class="tag">Мой план</b>')+'</header>'+body;
- $('menu').innerHTML=['Кредиты','Календарь','Досрочно'].map((s,i)=>`<button class="${i===n?'on':''}" onclick="${['home()','calendar()','calc()'][i]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[i]}"/></svg>${s}</button>`).join('');
- scrollTo(0,0)
+const endpoint='https://evhzkcwxlyxgbjajdlgg.supabase.co/functions/v1/credits';
+const seed=null;
+const $=id=>document.getElementById(id),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
+const money=v=>v.toLocaleString('ru-RU',{style:'currency',currency:'RUB'}),fmt=d=>new Date(d+'T12:00:00').toLocaleDateString('ru-RU'),sum=(a,k)=>a.reduce((v,r)=>v+r[k],0),round=x=>Math.round(x*100)/100;
+const kinds={regular:'По графику',zero:'Нулевой платёж',holiday:'Каникулы',miss:'Пропуск',reduced:'Сниженный',extra:'Досрочный'},states={paid:'Внесено',plan:'План',skip:'Без оплаты'};
+const paid=b=>b.rows.filter(r=>r.status==='paid'),debt=b=>b.initial-sum(paid(b),'principal');
+const day=()=>{let d=new Date();return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+let books=[],idx=0,screen=0,filter='all',period='',bank='',month='',busy=false,last=null,timer;
+const book=()=>books[idx].body,all=()=>books.flatMap((l,i)=>l.body.rows.map((r,j)=>({...r,i,j}))).sort((a,b)=>a.date.localeCompare(b.date));
+const opt=(items,chosen)=>Object.entries(items).map(([k,v])=>`<option value="${esc(k)}" ${k===chosen?'selected':''}>${esc(v)}</option>`).join('');
+function toast(s){$('status').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('status').textContent='',3200)}
+async function api(action,params={}){
+ const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:window.Telegram.WebApp.initData,action,...params})});
+ if(!res.ok)throw Error(res.status===409?'График изменён на другом устройстве. Откройте заново.':res.status===401?'Откройте приложение заново из Telegram.':'Ошибка записи или доступа. Код '+res.status);
+ return res.json()
 }
-function hero(label,total,initial,left,right){
- const pct=100*(1-total/initial);
- return `<div class="card hero"><svg viewBox="0 0 200 200">${Array.from({length:22},(_,i)=>`<ellipse cx="110" cy="85" rx="${30+i*3}" ry="${62+i*2}" transform="rotate(${i*4} 110 85)" fill="none" stroke="#74eecb" stroke-width=".8"/>`).join('')}</svg><small>${label}</small><div class="big">${rub(total)}</div><small>Погашено ${pct.toFixed(1).replace('.',',')} %</small><div class="bar"><div style="width:${pct}%"></div></div><div class="line"><div>${left}</div><div class="right">${right}</div></div></div>`
+async function save(body,undo=false){
+ if(busy)return;
+ const old=books[idx];
+ body.rows.sort((a,b)=>a.date.localeCompare(b.date));
+ if(new Set(body.rows.map(r=>r.id)).size!==body.rows.length)return alert('Повтор строки');
+ busy=true;document.body.classList.add('busy');
+ try{
+ let next;
+ if(seed){
+ next={id:old.id,rev:old.rev+1,body};
+ let copy=books.slice();copy[idx]=next;localStorage.setItem('credit-demo-v3',JSON.stringify(copy));
+ }else [next]=await api('save',{id:old.id,rev:old.rev,body});
+ books[idx]=next;last=undo?null:{idx,body:old.body};
+ $('dlg').close();render();toast(undo?'Изменение отменено':seed?'Сохранено в этом браузере':'Сохранено в Supabase');
+ }catch(e){alert(e.message+' Проверьте данные перед повторной записью.')}
+ finally{busy=false;document.body.classList.remove('busy')}
 }
-const logo=l=>l.id<2?'<span class="logo">С</span>':'<span class="logo a">А</span>';
-const payments=m=>loans.flatMap(l=>l.rows.filter(r=>r[0].startsWith(m)).map(r=>({l,r}))).sort((a,b)=>a.r[0].localeCompare(b.r[0]));
+function undo(){if(last&&confirm('Вернуть предыдущую версию этого кредита?')){idx=last.idx;save(last.body,true)}}
+function go(n){screen=n;render();scrollTo(0,0)}
+function openLoan(i,f='all'){idx=i;filter=f;period='';go(3)}
+function heading(t,s){return `<header><div><h1>${esc(t)}</h1><small>${esc(s)}</small></div>${screen===3?'<button onclick="go(0)">← Назад</button>':'<b class="tag">'+(seed?'Локально':'Мой план')+'</b>'}</header>`}
+function summary(rows,label){
+ const a=rows.filter(r=>r.status==='paid');
+ return `<section class="card hero"><svg viewBox="0 0 200 200">${Array.from({length:20},(_,i)=>`<ellipse cx="110" cy="85" rx="${30+i*3}" ry="${62+i*2}" transform="rotate(${i*4} 110 85)" fill="none" stroke="#74eecb"/>`).join('')}</svg><small>${label} · ${a.length} операций</small><div class="big">${money(sum(a,'amount'))}</div><div class="line"><div><small>Основной долг</small><b>${money(sum(a,'principal'))}</b></div><div class="right"><small>Проценты</small><b class="mint">${money(sum(a,'interest'))}</b></div></div></section>`
+}
+const line=(s,v)=>`<div class="line item"><span>${esc(s)}</span><b>${esc(v)}</b></div>`;
 function home(){
- const ls=loans.filter(l=>bank==='Все'||l.bank===bank),p=payments(months[0]).filter(x=>ls.includes(x.l));
- page('Мои кредиты','По графику на 31 декабря 2026',hero('Остаток основного долга',sum(ls,l=>l.start),sum(ls,l=>l.initial),'<small>За январь 2027</small><b>'+rub(sum(p,x=>x.r[1]))+'</b>','<small>Ближайший платёж</small><b class="mint">'+date(p[0].r[0])+'</b>')+
- `<button class="card row" style="padding:15px;border-radius:19px" onclick="detail(${p[0].l.id})"><span class="logo light">${+p[0].r[0].slice(-2)}</span><span><b>${p[0].l.name}</b><small>Ближайший платёж</small></span><span><b>${rub(p[0].r[1])} ›</b></span></button><h2>Кредиты · ${ls.length}</h2><div class="tabs">${['Все',...new Set(loans.map(l=>l.bank))].map(s=>`<button class="${bank===s?'on':''}" onclick="bank='${s}';home()">${s}</button>`).join('')}</div><div class="card list">${ls.map(l=>`<button class="row" onclick="detail(${l.id})">${logo(l)}<span><b>${l.name}</b><small>${(l.rate*100).toLocaleString('ru-RU')} % годовых</small></span><span><b>${rub(l.start)} ›</b><small>${rub(l.rows[0][1])} / мес.</small></span></button>`).join('')}</div><small class="note">Плановые остатки после декабрьских платежей. Фактические списания не отслеживаются.</small>`,0)
+ const ls=books.map(({body},i)=>({...body,i})).filter(b=>!bank||bank===b.bank);
+ const rows=ls.flatMap(b=>b.rows),due=rows.filter(r=>r.status==='plan').sort((a,b)=>a.date.localeCompare(b.date))[0];
+ return heading('Мои кредиты','С начала договоров')+summary(rows,'Всего внесено')+
+ `<div class="card list">${line('Остаток по взносам',money(ls.reduce((v,b)=>v+debt(b),0)))}${due?line('План на '+fmt(due.date),money(sum(rows.filter(r=>r.status==='plan'&&r.date===due.date),'amount'))):''}</div>
+ <div class="line"><h2 style="margin:12px 0">Кредиты · ${ls.length}</h2><select aria-label="Банк" style="margin:0;background:white;max-width:55%" onchange="bank=this.value;render()">${opt({'':'Все банки',...Object.fromEntries(books.map(l=>[l.body.bank,l.body.bank]))},bank)}</select></div>
+ <div class="card list">${ls.map(b=>`<button class="row" onclick="openLoan(${b.i})"><span class="logo ${b.i>1?'a':''}">${esc(b.bank[0])}</span><span><b>${esc(b.name)}</b><small>${esc(b.bank)} · ${b.rate}%</small></span><span><b>${money(debt(b))} ›</b><small>Внесено ${money(sum(paid(b),'amount'))}</small></span></button>`).join('')}</div><small>Остаток равен выданной сумме за вычетом погашенной части основного долга. Сверяйте его с выпиской банка.</small>`
 }
-function schedule(rows){return '<div class="card list">'+rows.map(([d,p,b,t])=>`<div class="item"><div class="line"><b>${date(d)}</b><b>${rub(p)}</b></div><small class="line"><span>Проценты ${rub(t)}</span><span>Долг ${rub(b)}</span></small></div>`).join('')+'</div>'}
-function detail(i){
- selected=i;at=0;const l=loans[i];
- page(l.name,l.bank+' · '+(l.rate*100).toLocaleString('ru-RU')+' % годовых',hero('Остаток на 31.12.2026',l.start,l.initial,'<small>Сумма кредита</small><b>'+rub(l.initial)+'</b>','<small>Последний платёж</small><b>'+date(l.rows.at(-1)[0])+'</b>')+'<button class="cta" onclick="calc()">Рассчитать досрочное погашение</button><h2>График · '+l.rows.length+' платежей</h2>'+schedule(l.rows),0,true)
+function row(r){
+ return `<button class="row" onclick="idx=${r.i};edit(${r.j})"><span><b>${fmt(r.date)}</b><small>${screen===3?'':esc(books[r.i].body.name)+' · '}${kinds[r.kind]}</small>${r.note?'<small>'+esc(r.note)+'</small>':''}${screen===3?'<small>Тело '+money(r.principal)+' · % '+money(r.interest)+'</small>':''}</span><span><b>${money(r.amount)}</b><small><span class="pill ${r.status}">${states[r.status]}</span> ›</small></span></button>`
+}
+function list(a){return '<section class="card list">'+(a.map(row).join('')||'<p class="item">Нет записей за этот период</p>')+'</section>'}
+function years(a){return `<select aria-label="Год" onchange="period=this.value;render()">${opt({'':'Все годы',...Object.fromEntries(a.map(r=>[r.date.slice(0,4),r.date.slice(0,4)]))},period)}</select>`}
+function history(){
+ const a=all().filter(r=>r.status==='paid'),s=a.filter(r=>r.date.startsWith(period));
+ return heading('Выплачено','Все банки · только внесённые суммы')+years(a)+summary(s,'Внесено')+'<div class="card list">'+books.map(({body},i)=>line(body.name,money(sum(s.filter(r=>r.i===i),'amount')))).join('')+line('Из них досрочно',money(sum(s.filter(r=>r.kind==='extra'),'amount')))+'</div>'+list(s.reverse())
 }
 function calendar(){
- const p=payments(months[month]);
- page('Календарь','Все банки · платежи по графику',`<div class="line card"><button onclick="month--;calendar()" ${month?'':'disabled'}>❮</button><b style="text-transform:capitalize">${date(months[month]+'-01',true)}</b><button onclick="month++;calendar()" ${month===months.length-1?'disabled':''}>❯</button></div><div class="card hero"><small>Всего за месяц</small><div class="big">${rub(sum(p,x=>x.r[1]))}</div><small>Из них проценты · ${rub(sum(p,x=>x.r[3]))}</small></div><div class="card list">${p.map(({l,r})=>`<button class="row" onclick="detail(${l.id})">${logo(l)}<span><b>${l.name}</b><small>${date(r[0])}</small></span><span><b>${rub(r[1])} ›</b></span></button>`).join('')}</div>`,1)
+ const a=all(),m=[...new Set(a.map(r=>r.date.slice(0,7)))];
+ if(!m.includes(month))month=(a.find(r=>r.status==='plan')||a.at(-1))?.date.slice(0,7)||'';
+ const s=a.filter(r=>r.date.startsWith(month));
+ return heading('Календарь','Все кредиты')+`<select aria-label="Месяц" onchange="month=this.value;render()">${opt(Object.fromEntries(m.map(x=>[x,new Date(x+'-01T12:00:00').toLocaleDateString('ru-RU',{month:'long',year:'numeric'})])),month)}</select><div class="card list">${line('Осталось по плану',money(sum(s.filter(r=>r.status==='plan'),'amount')))}${line('Внесено',money(sum(s.filter(r=>r.status==='paid'),'amount')))}</div>`+list(s)
 }
-function simulate(l,k,x,reduce){
- const base=l.rows[k][2],future=l.rows.slice(k+1),ratio=1-x/base;
- let balance=base-x,prior=base,rows=[];
- for(const [d,p,b,t] of future){
-   if(balance<.000001)break;
-   const interest=t*balance/prior;
-   const pay=b===0?balance+interest:Math.min(balance+interest,reduce?p*ratio:p);
-   balance=Math.max(0,balance+interest-pay);
-   rows.push([d,pay,balance,interest]);prior=b
+function loan(){
+ const b=book(),a=all().filter(r=>r.i===idx),s=a.filter(r=>r.date.startsWith(period)&&(filter==='all'||r.status===filter));
+ const diff=b.initial-sum(a,'principal');
+ return heading(b.name,b.bank+' · '+b.rate+'% годовых')+summary(a,'Внесено')+`<div class="card list">${line('Остаток по взносам',money(debt(b)))}${line('Выдано '+fmt(b.issued),money(b.initial))}</div>
+ <div class="stack"><button onclick="meta()">Условия кредита</button><button onclick="bulk()">Изменить период</button><button class="light" onclick="edit(-1)">＋ Строка</button><button class="light" onclick="edit(-2)">＋ Досрочно</button></div>
+ ${Math.abs(diff)>.01?'<div class="warn">После всех строк останется '+money(diff)+'. Сверьте график с банком. Отрицательная сумма означает избыток погашения.</div>':''}
+ <h2>График · ${s.length}</h2><div class="line">${years(a)}<select aria-label="Статус" onchange="filter=this.value;render()">${opt({all:'Все строки',...states},filter)}</select></div><small>Нажмите на строку, чтобы отметить оплату или исправить её. Изменения не списывают деньги.</small>`+list(s)
+}
+function render(){
+ $('view').innerHTML=(last?`<button class="mini light" style="margin-bottom:12px" onclick="undo()">↶ Отменить · ${esc(books[last.idx].body.name)}</button>`:'')+[home,calendar,history,loan][screen]();
+ $('menu').innerHTML=['Кредиты','Календарь','Выплачено'].map((n,i)=>`<button class="${screen===i||i===0&&screen===3?'on':''}" onclick="period='';go(${i})">${n}</button>`).join('');
+}
+
+const val=k=>$(k).value.trim(),num=k=>Number(val(k).replace(',','.')),field=(k,t,v,type='text',extra='')=>`<label>${t}<input required type="${type}" id="${k}" value="${esc(v)}" ${extra}></label>`;
+const select=(k,t,o,v)=>`<label>${t}<select id="${k}">${opt(o,v)}</select></label>`;
+function modal(title,html,fn,btn='Сохранить'){
+ $('dlg').innerHTML=`<form id="form"><div class="line"><h2>${esc(title)}</h2><button type="button" onclick="$('dlg').close()" aria-label="Закрыть">✕</button></div>${html}<button class="cta">${btn}</button></form>`;
+ $('form').onsubmit=e=>{e.preventDefault();if(!busy)fn()};
+ $('dlg').showModal()
+}
+function meta(){
+ let b=structuredClone(book());
+ modal('Условия кредита',field('bn','Банк',b.bank,'text','maxlength="80"')+field('nm','Название',b.name,'text','maxlength="80"')+field('iss','Выдан',b.issued,'date')+field('ini','Сумма выдачи',b.initial)+field('rate','Ставка, %',b.rate)+'<small>Строки графика сохранятся без изменений.</small>',()=>{
+ if(!val('nm')||!val('bn')||!(num('ini')>0&&num('ini')<1e12&&num('rate')>=0&&num('rate')<1e5))return alert('Проверьте поля');
+ bank='';save({...b,name:val('nm'),bank:val('bn'),issued:val('iss'),initial:num('ini'),rate:num('rate')})
+ })
+}
+function removeRow(j){
+ if(confirm('Удалить эту строку из графика и итогов?')){
+ const b=structuredClone(book());b.rows.splice(j,1);save(b)
  }
- return {rows,saved:sum(future,r=>r[3])-sum(rows,r=>r[3]),cut:future.length-rows.length}
 }
-function calc(){
- const l=loans[selected];
- page('Досрочное погашение','Расчёт без списания денег',`<div class="card"><label>Кредит<select onchange="selected=+this.value;at=0;calc()">${loans.map(v=>`<option value="${v.id}" ${v.id===selected?'selected':''}>${v.name} · ${v.bank}</option>`).join('')}</select></label><label>Сразу после платежа<select onchange="at=+this.value;calc()">${l.rows.slice(0,-1).map(([d,p],i)=>`<option value="${i}" ${i===at?'selected':''}>${date(d)} · ${rub(p)}</option>`).join('')}</select></label><label>Дополнительно, ₽<input id="amt" inputmode="decimal" maxlength="15" oninput="amount=this.value;result()"></label><div class="line" style="margin-bottom:13px"><small>До ${rub(l.rows[at][2])}</small><button class="light" onclick="amount=limit().toFixed(2);$('amt').value=amount;result()">Весь долг</button></div><div class="tabs"><button id="short" onclick="mode=0;result()">Сократить срок</button><button id="lower" onclick="mode=1;result()">Снизить платёж</button></div></div><div id="answer"></div><small class="note">Прогноз по графику Excel. Взнос идёт в основной долг после планового платежа. Проценты каждого периода меняются пропорционально остатку. При снижении платежа будущие взносы уменьшаются в той же пропорции. Последний взнос закрывает остаток с процентами. В исходных графиках расхождение до 266,43 ₽. Уточните сумму в банке.</small>`,2,true);
- $('amt').value=amount;result()
+function edit(j){
+ const b=structuredClone(book()),r=b.rows[j]||{id:crypto.randomUUID(),date:day(),kind:j===-2?'extra':'regular',status:j===-2?'paid':'plan',amount:'',interest:0,note:'',balance:null};
+ modal(b.name,select('kind','Вид операции',kinds,r.kind)+field('date','Дата',r.date,'date')+select('state','Статус',states,r.status)+
+ `<div class="stack">${field('amt','Платёж, ₽',r.amount===''?'':round(r.amount),'text','inputmode="decimal"')}${field('intr','Проценты, ₽',round(r.interest),'text','inputmode="decimal"')}</div><p class="box" id="part"></p>
+ ${r.balance!=null?'<small>Остаток в исходном Excel '+money(r.balance)+'</small>':''}
+ <label style="margin-top:12px">Комментарий<input id="note" maxlength="300" value="${esc(r.note)}"></label>
+ <div id="estimate"></div><small>График банка не перезаписывается. После досрочки внесите новые суммы по выписке через «Изменить период» или по строкам.</small>
+ ${j>=0?'<button type="button" class="danger" onclick="removeRow('+j+')">Удалить строку</button>':''}`,()=>{
+ const skip=val('state')==='skip',amount=skip?0:round(num('amt')),interest=skip?0:round(num('intr'));
+ if(!skip&&!(amount>0&&amount<1e12&&interest>=0&&interest<=amount))return alert('Проверьте платёж и проценты');
+ if(val('state')==='paid'&&val('date')>day()&&!confirm('Это будущая дата. Всё равно считать внесённым?'))return;
+ const unchanged=amount===round(r.amount)&&interest===round(r.interest)&&r.amount!=='';
+ const updated={...r,date:val('date'),kind:val('kind'),note:val('note'),status:val('state'),...(unchanged?{}:{amount,interest,principal:round(amount-interest)})};
+ if(j<0)b.rows.push(updated);else b.rows[j]=updated;
+ if(screen===3){filter='all';period=''}
+ save(b)
+ });
+ function refresh(){
+ const skip=val('state')==='skip';
+ $('amt').disabled=$('intr').disabled=skip;
+ const x=skip?0:round(num('amt')-num('intr'));
+ $('part').textContent=Number.isFinite(x)?'В основной долг · '+money(x):'Укажите сумму';
+ $('estimate').innerHTML=val('kind')==='extra'&&x>0?forecast(b,val('date'),x,r.id):'';
+ }
+ $('kind').onchange=()=>{if(['zero','miss'].includes(val('kind')))$('state').value='skip';else if(val('state')==='skip'&&val('kind')!=='holiday')$('state').value='plan';refresh()};
+ $('state').onchange=()=>{if(val('state')==='skip'&&!['holiday','miss','zero'].includes(val('kind')))$('kind').value='zero';if(val('state')!=='skip'&&['zero','miss'].includes(val('kind')))$('kind').value='regular';refresh()};
+ $('form').oninput=refresh;refresh()
 }
-const limit=()=>Math.round(loans[selected].rows[at][2]*100)/100;
-function result(){
- $('short').className=mode?'':'on';$('lower').className=mode?'on':'';
- const l=loans[selected],r=l.rows[at],s=amount.replace(/\s/g,'').replace(',','.'),v=Number(s);
- if(!/^\d+(\.\d{1,2})?$/.test(s)||v<=0||v>limit()){$('answer').innerHTML='<p class="card">Укажите сумму от 0,01 ₽ до '+rub(limit())+'</p>';return}
- const x=v===limit()?r[2]:v,{rows,saved,cut}=simulate(l,at,x,mode);
- const line=(a,b)=>'<div class="line item"><span>'+a+'</span><b>'+b+'</b></div>';
- $('answer').innerHTML=`<div class="card"><small>Экономия на процентах ≈</small><div class="big green">${rub(saved)}</div>${line('Остаток после взноса',rub(r[2]-x))}${line('Следующий платёж',rows.length?rub(rows[0][1]):'Кредит закрыт')}${line('Дата закрытия',date(rows.at(-1)?.[0]||r[0]))}${line('Платежей меньше',cut)}</div>${rows.length?'<details class="card"><summary>Новый график · '+rows.length+'</summary>'+schedule(rows)+'</details>':''}`
+function forecast(b,date,x,id){
+ const future=b.rows.filter(r=>r.id!==id&&r.date>date),base=b.initial-sum(b.rows.filter(r=>r.id!==id&&r.date<=date),'principal');
+ if(x>base+.005)return '<p class="warn">Взнос превышает остаток по графику.</p>';
+ if(!future.length||future.some(r=>r.status==='paid'||r.kind==='extra'))return '';
+ let left=Math.max(0,base-x),original=base,saved=0,cut=0;
+ for(const r of future){
+ if(original<=0)break;
+ const rate=r.interest/original;
+ saved+=r.interest-left*rate;
+ if(left<.005&&r.amount)cut++;
+ left=Math.max(0,left*(1+rate)-r.amount);
+ original-=r.principal
+ }
+ const next=future.find(r=>r.amount);
+ return `<div class="card compact"><b>Прогноз после планового платежа</b>${line('Остаток',money(Math.max(0,base-x)))}${line('Сократить срок','−'+cut+' плат.') }${line('Экономия при этом','≈ '+money(saved))}${next?line('Либо снизить платёж до','≈ '+money(next.amount*Math.max(0,1-x/base))):''}<small>При тех же процентах на рубль долга за период. Без учёта комиссий и дней между датами.</small></div>`
 }
-function start(data){
- loans=data;months=[...new Set(loans.flatMap(l=>l.rows.map(r=>r[0].slice(0,7))))].sort();home()
+function bulk(){
+ const b=structuredClone(book()),a=b.rows.filter(r=>r.status!=='paid'&&r.kind!=='extra');
+ if(!a.length)return alert('Нет доступных строк');
+ const first=a.find(r=>r.status==='plan')||a[0];
+ modal('Изменить период',`<small>Только плановые и нулевые строки. Внесённые суммы и досрочки защищены.</small><br><div class="stack">${field('from','С',first.date,'date')}${field('to','По',first.date,'date')}</div>`+
+ select('op','Изменение',{holiday:'Кредитные каникулы · 0 ₽',miss:'Пропуск · 0 ₽',reduced:'Задать размер платежа',shift:'Сдвинуть даты на дни',tag:'Только пометить как каникулы'},'holiday')+
+ '<div id="arg"></div><div id="preview" class="box"></div>',()=>{
+ const changed=preview();if(!changed)return;
+ if(confirm('Применить изменения к выбранным строкам?')){filter='all';period='';save(changed)}
+ },'Применить');
+ function preview(){
+ const copy=structuredClone(b),op=val('op'),x=$('x')?num('x'):0;
+ const rows=copy.rows.filter(r=>r.date>=val('from')&&r.date<=val('to')&&r.status!=='paid'&&r.kind!=='extra');
+ const warn=s=>{$('preview').textContent=s;return null};
+ if(!rows.length)return warn('В этом периоде нет подходящих строк.');
+ const before=sum(rows,'amount');
+ for(const r of rows){
+ if(op==='shift'){
+ if(!Number.isInteger(x)||Math.abs(x)>3650||!x)return warn('Укажите сдвиг до 3650 дней');
+ r.date=new Date(Date.parse(r.date)+86400000*x).toISOString().slice(0,10)
+ }else if(op==='reduced'){
+ if(!(round(x)>0&&x<1e12&&round(x)>=r.interest))return warn('Сумма должна покрывать проценты каждой строки. Для особых условий правьте строки по одной.');
+ Object.assign(r,{amount:round(x),principal:round(x)-r.interest,status:'plan',kind:op})
+ }else if(op==='tag')r.kind='holiday';
+ else Object.assign(r,{amount:0,principal:0,interest:0,status:'skip',kind:op});
+ }
+ $('preview').innerHTML=`<b>Строк к изменению · ${rows.length}</b><p>${money(before)} → ${money(sum(rows,'amount'))}</p><small>${fmt(rows[0].date)} — ${fmt(rows.at(-1).date)}<br>При сдвиге меняются только даты. При изменении суммы сохраняются проценты. Перенос долга на другие месяцы задайте отдельно.</small>`;
+ return copy
+ }
+ function arg(){const op=val('op');$('arg').innerHTML=['shift','reduced'].includes(op)?field('x',op==='shift'?'Дней (+ или −)':'Новый платёж, ₽',''):'';preview()}
+ $('op').onchange=arg;$('form').oninput=preview;arg()
 }
 async function boot(){
+ try{
+ if(seed)books=JSON.parse(localStorage.getItem('credit-demo-v3')||'null')||seed;
+ else{
  const tg=window.Telegram?.WebApp;
  tg?.ready();tg?.expand();
- if(!tg?.initData || !endpoint.startsWith('https://script.google.com/')){$('view').textContent='Откройте настроенное приложение через меню бота Telegram.';return}
- try{
- const response=await fetch(endpoint,{method:'POST',body:JSON.stringify({initData:tg.initData}),credentials:'omit',cache:'no-store'});
- const data=await response.json();
- if(!data.loans)throw Error(); start(data.loans)
- }catch{$('view').textContent='Доступ не получен. Откройте приложение заново через Telegram или проверьте настройки сервера.'}
+ if(!tg?.initData||endpoint.includes('evhzkcwxlyxgbjajdlgg'))throw Error('Откройте настроенное приложение через меню бота Telegram.');
+ books=await api('load');
+ }
+ if(!books.length)throw Error('Загрузите исходный график в Supabase.');
+ render()
+ }catch(e){$('view').textContent='Не удалось загрузить графики. '+e.message}
 }
 boot();
 </script></body></html>
-
