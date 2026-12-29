@@ -34,7 +34,7 @@ async function save(body,undo=false){
  next={id:old.id,rev:old.rev+1,body};
  let copy=books.slice();copy[idx]=next;localStorage.setItem('credit-demo-v3',JSON.stringify(copy));
  }else [next]=await api('save',{id:old.id,rev:old.rev,body});
- if(old.partner)next.partner=old.partner;books[idx]=next;last=undo?null:{idx,body:old.body};
+ if(old.partner)next.partner=old.partner;if(old.partnerView)next.partnerView=true;books[idx]=next;last=undo?null:{idx,body:old.body};
  $('dlg').close();render();toast(undo?'Изменение отменено':seed?'Сохранено в этом браузере':'Сохранено в Supabase');
  }catch(e){alert(e.message+' Проверьте данные перед повторной записью.')}
  finally{busy=false;document.body.classList.remove('busy')}
@@ -49,15 +49,15 @@ function summary(rows,label){
 }
 const line=(s,v)=>`<div class="line item"><span>${esc(s)}</span><b>${esc(v)}</b></div>`;
 let person='',product='',creating=false;
-const owners=()=>({me:'Я',other:books[0]?.body.partner||books[0]?.partner||'Второй'});
+const owners=()=>({me:books[0]?.partnerView?'Владелец':'Я',other:books[0]?.body.partner||books[0]?.partner||'Второй'});
 const who=b=>owners()[b.owner||'me'],card=b=>b.type==='card';
 const visible=()=>books.map(({body},i)=>({...body,i})).filter(b=>!person||(b.owner||'me')===person);
 function tabs(){
  return '<div class="tabs people">'+Object.entries({'':'Все',...owners()}).map(([key,name])=>`<button type="button" class="${key===person?'on':''}" onclick="person='${key}';bank=period=month='';render()">${esc(name)}</button>`).join('')+'</div>'
 }
 function rename(){
- modal('Второй профиль',field('nickname','Имя в приложении',owners().other,'text','maxlength="18"')+'<small>Профили служат для учёта. Доступ к приложению остаётся у владельца Telegram.</small>',()=>{
- if(!val('nickname')||['Все','Я'].includes(val('nickname')))return alert('Выберите другое имя');
+ modal('Второй профиль',field('nickname','Имя в приложении',owners().other,'text','maxlength="18"')+'<small>Имя изменится для обоих аккаунтов. Оба могут видеть и редактировать все договоры.</small>',()=>{
+ if(!val('nickname')||['Все','Я','Владелец'].includes(val('nickname')))return alert('Выберите другое имя');
  idx=0;save({...book(),partner:val('nickname')})
  })
 }
