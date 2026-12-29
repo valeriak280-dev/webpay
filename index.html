@@ -185,7 +185,7 @@ async function boot(){
  else{
  const tg=window.Telegram?.WebApp;
  tg?.ready();tg?.expand();
- if(!tg?.initData||endpoint.includes('evhzkcwxlyxgbjajdlgg'))throw Error('Откройте настроенное приложение через меню бота Telegram.');
+ if(!tg?.initData)throw Error('Откройте настроенное приложение через меню бота Telegram.');
  books=await api('load');
  }
  if(!books.length)throw Error('Загрузите исходный график в Supabase.');
