@@ -1,0 +1,82 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Кредиты • Мой план</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f6;color:#15283c;font:15px 'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums}main,nav{max-width:520px;margin:auto}main{padding:24px 15px 115px}header,.line,button.row,nav,.tabs{display:flex;align-items:center;justify-content:space-between;gap:10px}h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:-.8px}h2{font-size:18px;margin:23px 3px 12px}small,.muted,label{display:block;color:#5c7085;font-size:13px;line-height:1.5}header small{margin-top:3px}button,input,select{font:inherit;color:inherit;border:0;background:white;border-radius:14px;padding:12px;cursor:pointer}button{font-weight:600}button:active{transform:scale(.985)}.card{background:white;border-radius:21px;padding:16px;margin:12px 0;box-shadow:0 3px 10px #13284805}.hero{position:relative;overflow:hidden;background:linear-gradient(116deg,#102d44,#07545b);color:white;padding:21px;margin-top:19px}.hero svg{position:absolute;right:-52px;top:-28px;width:208px;opacity:.4;pointer-events:none}.hero small{color:#c6dfe6}.big{font-size:clamp(25px,7.8vw,35px);letter-spacing:-1px;font-weight:650;margin:4px 0 19px;position:relative}.bar{height:6px;background:#ffffff36;border-radius:9px;overflow:hidden;margin:8px 0 16px}.bar div{height:100%;background:#69efcb}.hero .line{position:relative}.hero b{font-size:17px}.mint{color:#7bf6d6}.row{width:100%;text-align:left;padding:14px 0;border-radius:0;font-weight:400}.row+.row,.item+.item{border-top:1px solid #edf0f4}.row span:nth-child(2){flex:1}.row span:last-child{text-align:right}.logo{display:grid;place-items:center;border-radius:14px;background:#104ca8;color:white;font:bold 22px Arial;width:41px;height:41px;flex-shrink:0}.a{background:#ec443b;text-decoration:underline;text-underline-offset:3px}.list{padding:2px 14px}nav{position:fixed;bottom:0;left:0;right:0;background:white;border-radius:22px 22px 0 0;box-shadow:0 -4px 26px #102d440a;padding:9px 7px calc(10px + env(safe-area-inset-bottom));gap:0}nav button{flex:1;font-size:12px;color:#62758b;padding:8px 0}nav svg{display:block;margin:auto auto 4px;width:22px;height:22px}button.on,.light{background:#dcf6ef;color:#006754}.cta{display:block;width:100%;background:#007965;color:white;padding:15px;margin-top:13px}.tabs{gap:4px;background:#eaf0f4;border-radius:15px;padding:4px}.tabs button{flex:1;font-size:14px;background:transparent;padding:11px 3px}.tabs .on{background:white;box-shadow:0 1px 4px #20364912}.item{padding:13px 0}.item small{margin-top:5px}.right{text-align:right}input,select{width:100%;background:#f0f4f7;margin:6px 0 14px;font-size:16px}.green{color:#007763}.tag{border-radius:12px;background:#dcf6ef;padding:7px 10px;font-size:12px;color:#006754}p{line-height:1.55}.note{padding:3px 5px}button.row:hover{color:#007965}details{margin-top:12px}summary{cursor:pointer} @media(max-width:365px){body{font-size:13px}small{font-size:12px}.logo{width:32px;height:35px}.row{gap:6px!important}.hero{padding:16px}}
+</style>
+<script src="https://telegram.org/js/telegram-web-app.js?65"></script>
+</head><body><main id="view">Загружаем графики…</main><nav id="menu" hidden></nav>
+<script>
+const endpoint='YOUR_APPS_SCRIPT_EXEC_URL';
+const $=id=>document.getElementById(id);
+let loans=[],selected=0,month=0,months=[],mode=0,at=0,amount='10000',bank='Все';
+const rub=x=>x.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₽';
+const date=(s,m=false)=>new Date(s+'T12:00:00').toLocaleDateString('ru-RU',m?{month:'long',year:'numeric'}:{day:'numeric',month:'short',year:'numeric'}).replace(' г.','');
+const sum=(a,f)=>a.reduce((v,r)=>v+f(r),0);
+const paths=['M3 10l9-7 9 7v11h-6v-7H9v7H3Z','M3 6h18v15H3zM7 3v6m10-6v6M3 11h18M7 15h2m4 0h3','M4 3h16v18H4zM8 7h8m-8 5h1m5 0h1m-7 4h1m5 0h1'];
+function page(title,sub,body,n,back=false){
+ $('view').innerHTML='<header><div><h1>'+title+'</h1><small>'+sub+'</small></div>'+(back?'<button onclick="home()">← Назад</button>':'<b class="tag">Мой план</b>')+'</header>'+body;
+ $('menu').innerHTML=['Кредиты','Календарь','Досрочно'].map((s,i)=>`<button class="${i===n?'on':''}" onclick="${['home()','calendar()','calc()'][i]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[i]}"/></svg>${s}</button>`).join('');
+ scrollTo(0,0)
+}
+function hero(label,total,initial,left,right){
+ const pct=100*(1-total/initial);
+ return `<div class="card hero"><svg viewBox="0 0 200 200">${Array.from({length:22},(_,i)=>`<ellipse cx="110" cy="85" rx="${30+i*3}" ry="${62+i*2}" transform="rotate(${i*4} 110 85)" fill="none" stroke="#74eecb" stroke-width=".8"/>`).join('')}</svg><small>${label}</small><div class="big">${rub(total)}</div><small>Погашено ${pct.toFixed(1).replace('.',',')} %</small><div class="bar"><div style="width:${pct}%"></div></div><div class="line"><div>${left}</div><div class="right">${right}</div></div></div>`
+}
+const logo=l=>l.id<2?'<span class="logo">С</span>':'<span class="logo a">А</span>';
+const payments=m=>loans.flatMap(l=>l.rows.filter(r=>r[0].startsWith(m)).map(r=>({l,r}))).sort((a,b)=>a.r[0].localeCompare(b.r[0]));
+function home(){
+ const ls=loans.filter(l=>bank==='Все'||l.bank===bank),p=payments(months[0]).filter(x=>ls.includes(x.l));
+ page('Мои кредиты','По графику на 31 декабря 2026',hero('Остаток основного долга',sum(ls,l=>l.start),sum(ls,l=>l.initial),'<small>За январь 2027</small><b>'+rub(sum(p,x=>x.r[1]))+'</b>','<small>Ближайший платёж</small><b class="mint">'+date(p[0].r[0])+'</b>')+
+ `<button class="card row" style="padding:15px;border-radius:19px" onclick="detail(${p[0].l.id})"><span class="logo light">${+p[0].r[0].slice(-2)}</span><span><b>${p[0].l.name}</b><small>Ближайший платёж</small></span><span><b>${rub(p[0].r[1])} ›</b></span></button><h2>Кредиты · ${ls.length}</h2><div class="tabs">${['Все',...new Set(loans.map(l=>l.bank))].map(s=>`<button class="${bank===s?'on':''}" onclick="bank='${s}';home()">${s}</button>`).join('')}</div><div class="card list">${ls.map(l=>`<button class="row" onclick="detail(${l.id})">${logo(l)}<span><b>${l.name}</b><small>${(l.rate*100).toLocaleString('ru-RU')} % годовых</small></span><span><b>${rub(l.start)} ›</b><small>${rub(l.rows[0][1])} / мес.</small></span></button>`).join('')}</div><small class="note">Плановые остатки после декабрьских платежей. Фактические списания не отслеживаются.</small>`,0)
+}
+function schedule(rows){return '<div class="card list">'+rows.map(([d,p,b,t])=>`<div class="item"><div class="line"><b>${date(d)}</b><b>${rub(p)}</b></div><small class="line"><span>Проценты ${rub(t)}</span><span>Долг ${rub(b)}</span></small></div>`).join('')+'</div>'}
+function detail(i){
+ selected=i;at=0;const l=loans[i];
+ page(l.name,l.bank+' · '+(l.rate*100).toLocaleString('ru-RU')+' % годовых',hero('Остаток на 31.12.2026',l.start,l.initial,'<small>Сумма кредита</small><b>'+rub(l.initial)+'</b>','<small>Последний платёж</small><b>'+date(l.rows.at(-1)[0])+'</b>')+'<button class="cta" onclick="calc()">Рассчитать досрочное погашение</button><h2>График · '+l.rows.length+' платежей</h2>'+schedule(l.rows),0,true)
+}
+function calendar(){
+ const p=payments(months[month]);
+ page('Календарь','Все банки · платежи по графику',`<div class="line card"><button onclick="month--;calendar()" ${month?'':'disabled'}>❮</button><b style="text-transform:capitalize">${date(months[month]+'-01',true)}</b><button onclick="month++;calendar()" ${month===months.length-1?'disabled':''}>❯</button></div><div class="card hero"><small>Всего за месяц</small><div class="big">${rub(sum(p,x=>x.r[1]))}</div><small>Из них проценты · ${rub(sum(p,x=>x.r[3]))}</small></div><div class="card list">${p.map(({l,r})=>`<button class="row" onclick="detail(${l.id})">${logo(l)}<span><b>${l.name}</b><small>${date(r[0])}</small></span><span><b>${rub(r[1])} ›</b></span></button>`).join('')}</div>`,1)
+}
+function simulate(l,k,x,reduce){
+ const base=l.rows[k][2],future=l.rows.slice(k+1),ratio=1-x/base;
+ let balance=base-x,prior=base,rows=[];
+ for(const [d,p,b,t] of future){
+   if(balance<.000001)break;
+   const interest=t*balance/prior;
+   const pay=b===0?balance+interest:Math.min(balance+interest,reduce?p*ratio:p);
+   balance=Math.max(0,balance+interest-pay);
+   rows.push([d,pay,balance,interest]);prior=b
+ }
+ return {rows,saved:sum(future,r=>r[3])-sum(rows,r=>r[3]),cut:future.length-rows.length}
+}
+function calc(){
+ const l=loans[selected];
+ page('Досрочное погашение','Расчёт без списания денег',`<div class="card"><label>Кредит<select onchange="selected=+this.value;at=0;calc()">${loans.map(v=>`<option value="${v.id}" ${v.id===selected?'selected':''}>${v.name} · ${v.bank}</option>`).join('')}</select></label><label>Сразу после платежа<select onchange="at=+this.value;calc()">${l.rows.slice(0,-1).map(([d,p],i)=>`<option value="${i}" ${i===at?'selected':''}>${date(d)} · ${rub(p)}</option>`).join('')}</select></label><label>Дополнительно, ₽<input id="amt" inputmode="decimal" maxlength="15" oninput="amount=this.value;result()"></label><div class="line" style="margin-bottom:13px"><small>До ${rub(l.rows[at][2])}</small><button class="light" onclick="amount=limit().toFixed(2);$('amt').value=amount;result()">Весь долг</button></div><div class="tabs"><button id="short" onclick="mode=0;result()">Сократить срок</button><button id="lower" onclick="mode=1;result()">Снизить платёж</button></div></div><div id="answer"></div><small class="note">Прогноз по графику Excel. Взнос идёт в основной долг после планового платежа. Проценты каждого периода меняются пропорционально остатку. При снижении платежа будущие взносы уменьшаются в той же пропорции. Последний взнос закрывает остаток с процентами. В исходных графиках расхождение до 266,43 ₽. Уточните сумму в банке.</small>`,2,true);
+ $('amt').value=amount;result()
+}
+const limit=()=>Math.round(loans[selected].rows[at][2]*100)/100;
+function result(){
+ $('short').className=mode?'':'on';$('lower').className=mode?'on':'';
+ const l=loans[selected],r=l.rows[at],s=amount.replace(/\s/g,'').replace(',','.'),v=Number(s);
+ if(!/^\d+(\.\d{1,2})?$/.test(s)||v<=0||v>limit()){$('answer').innerHTML='<p class="card">Укажите сумму от 0,01 ₽ до '+rub(limit())+'</p>';return}
+ const x=v===limit()?r[2]:v,{rows,saved,cut}=simulate(l,at,x,mode);
+ const line=(a,b)=>'<div class="line item"><span>'+a+'</span><b>'+b+'</b></div>';
+ $('answer').innerHTML=`<div class="card"><small>Экономия на процентах ≈</small><div class="big green">${rub(saved)}</div>${line('Остаток после взноса',rub(r[2]-x))}${line('Следующий платёж',rows.length?rub(rows[0][1]):'Кредит закрыт')}${line('Дата закрытия',date(rows.at(-1)?.[0]||r[0]))}${line('Платежей меньше',cut)}</div>${rows.length?'<details class="card"><summary>Новый график · '+rows.length+'</summary>'+schedule(rows)+'</details>':''}`
+}
+function start(data){
+ loans=data;months=[...new Set(loans.flatMap(l=>l.rows.map(r=>r[0].slice(0,7))))].sort();home()
+}
+async function boot(){
+ const tg=window.Telegram?.WebApp;
+ tg?.ready();tg?.expand();
+ if(!tg?.initData || !endpoint.startsWith('https://script.google.com/')){$('view').textContent='Откройте настроенное приложение через меню бота Telegram.';return}
+ try{
+ const response=await fetch(endpoint,{method:'POST',body:JSON.stringify({initData:tg.initData}),credentials:'omit',cache:'no-store'});
+ const data=await response.json();
+ if(!data.loans)throw Error(); start(data.loans)
+ }catch{$('view').textContent='Доступ не получен. Откройте приложение заново через Telegram или проверьте настройки сервера.'}
+}
+boot();
+</script></body></html>
+
