@@ -14,7 +14,7 @@ small,label,.muted,nav button{color:var(--soft)}.people,.tabs{background:#162f29
 nav{padding:7px 3px calc(8px + var(--foot));border-top:1px solid var(--rule);z-index:3;border-radius:20px 20px 0 0;display:grid;grid-template-columns:1fr 1.45fr 1fr 1fr}nav button{background:none;font-size:clamp(10px,2.85vw,13px);min-height:52px}nav svg{height:20px;width:20px;margin:0 auto 5px}nav button.on{background:#204638;color:var(--accent)}nav:empty{display:none}
 #status{bottom:calc(85px + var(--foot));background:#c4f6d7;color:#0c3224}.pay{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:center;padding:14px 0}.pay .info{background:none;padding:0;text-align:left;font-weight:400;overflow-wrap:anywhere}.info small{margin-top:4px}.pay .right b{display:block;margin-bottom:7px}.done{display:inline-flex;align-items:center;gap:4px;background:#285742;color:#b6f4ce;font-size:13px;padding:10px 12px;border-radius:12px}.when{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin:20px 2px 8px}.when h2{margin:0;font-size:16px}.when+.card{margin-top:0}.late{color:#ffbe91}.types{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:16px 0 12px}.types button{font-size:13px;padding:12px 1px}.stack select{width:100%}.list .row span{min-width:0}.row small{line-height:1.4}.mini{min-height:38px}.line h2{margin:0}h1{font-size:23px;letter-spacing:-.6px}.big{overflow-wrap:anywhere}.row .logo{flex-shrink:0}.amt{font-size:22px;font-weight:700;margin:10px 0}.amount-line{font-size:13px}.hero .line>div{max-width:55%}.people button{font-size:14px}
 @media(max-width:365px){main{padding-left:10px;padding-right:10px}.types button{font-size:11px}h1{font-size:19px}.add{padding:11px}.done{font-size:12px;padding:9px}.hero b{font-size:13px}nav button{font-size:10px}.list{padding:2px 11px}.row .logo{width:28px}.when h2{font-size:14px}}
-.actions{margin:14px 0 18px}.actions .danger{background:#452d2c}.cancel{width:100%;margin-top:15px}#preview{margin:12px 0;font-size:14px;color:#b6f5cf}.actions button{min-height:44px}[hidden]{display:none!important}.login{max-width:390px;margin:clamp(20px,9vh,100px) auto 0;padding:0 6px}.login h1{font-size:31px}.login .muted{font-size:16px;margin:12px 0 26px;overflow-wrap:anywhere}.login .card{padding:22px;margin-bottom:21px}.login .cta{margin-top:4px}.mark{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:#214b3e;color:#a4ebc7;margin-bottom:26px}.mark svg{width:33px}.login input{padding:16px;margin-top:10px}.change{width:100%;background:transparent;color:var(--accent);font-size:13px;margin-top:7px}#authError{color:#ffbe91;margin-bottom:9px}.exit{padding:7px 9px;font-size:13px}.userbar{display:flex;justify-content:space-between;align-items:center;margin:0 0 16px;gap:10px}.userbar small{overflow-wrap:anywhere}</style></head>
+.actions{margin:14px 0 18px}.actions .danger{background:#452d2c}.cancel{width:100%;margin-top:15px}#preview{margin:12px 0;font-size:14px;color:#b6f5cf}.actions button{min-height:44px}[hidden]{display:none!important}.login{max-width:390px;margin:clamp(20px,9vh,100px) auto 0;padding:0 6px}.login h1{font-size:31px}.login .muted{font-size:16px;margin:12px 0 26px;overflow-wrap:anywhere}.login .card{padding:22px;margin-bottom:21px}.login .cta{margin-top:4px}.mark{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:#214b3e;color:#a4ebc7;margin-bottom:26px}.mark svg{width:33px}.login input{padding:16px;margin-top:10px}.change{width:100%;background:transparent;color:var(--accent);font-size:13px;margin-top:7px}#authError{color:#ffbe91;margin-bottom:9px}.exit{padding:7px 9px;font-size:13px}.userbar{display:flex;justify-content:space-between;align-items:center;margin:0 0 16px;gap:10px}.userbar small{overflow-wrap:anywhere}.login .tgLogin{background:#2086c1;color:white;display:flex;align-items:center;justify-content:center;gap:9px;width:100%;font-size:16px;font-weight:650;padding:15px 5px;border-radius:16px}.login .or{display:flex;align-items:center;gap:12px;font-size:13px;color:#b2c9c1;margin:21px 0}.or:before,.or:after{content:"";flex:1;height:1px;background:#416056}.login .change{color:#aae6cf}#authError{display:block;line-height:1.4}</style></head>
 <body><main id="view">Загрузка…</main><nav hidden id="menu"></nav><dialog id="dlg"></dialog><div id="status"></div>
 <script>
 const endpoint='https://evhzkcwxlyxgbjajdlgg.supabase.co/functions/v1/credits';
@@ -28,33 +28,74 @@ let books=[],idx=0,screen=0,filter='all',period='',bank='',month='',busy=false,l
 const book=()=>books[idx].body,all=()=>visible().flatMap(({rows,i})=>rows.map((r,j)=>({...r,i,j}))).sort((a,b)=>a.date.localeCompare(b.date));
 const opt=(items,chosen)=>Object.entries(items).map(([k,v])=>`<option value="${esc(k)}" ${k===chosen?'selected':''}>${esc(v)}</option>`).join('');
 function toast(s){$('status').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('status').textContent='',3200)}
+let tgJwt='',tgProof='',tgOptions=null;
 let tgLaunch=new URLSearchParams(location.hash.slice(1)).get('tgWebAppData')||'';if(tgLaunch)history.replaceState(null,'',location.pathname);let session='',expiryTimer,loginAttempt=0;
 async function api(action,params={}){
- const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',credentials:'omit',body:JSON.stringify({initData:tgLaunch,token:session,action,...params})});
- if(res.status===401&&session&&action!=='logout'){endSession();throw Error('Сеанс истёк. Войдите заново.')}
+ const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',credentials:'omit',body:JSON.stringify({initData:tgLaunch,tgJwt,proof:tgProof,token:session,action,...params})});
+ if(res.status===401&&(session||tgJwt||tgLaunch)&&action!=='logout'){endSession();throw Error('Сеанс истёк. Войдите заново.')}
  if(!res.ok)throw Error(res.status===409?'Данные уже изменились. Обновите страницу.':res.status===429?'Слишком много попыток. Повторите позже.':res.status===401?'Код неверный или истёк. Проверьте последнее письмо.':res.status===502?'Сервис временно недоступен. Проверьте настройки почты и соединение.':'Не удалось выполнить запрос. Код '+res.status);
  return res.json()
 }
 function endSession(){
- tgLaunch='';clearTimeout(expiryTimer);session='';books=[];idx=screen=0;last=null;person=product=bank=month=period='';filter='all';$('dlg').close();$('dlg').innerHTML='';$('menu').innerHTML='';$('status').textContent='';signIn()
+ tgJwt=tgProof=tgLaunch='';tgOptions=null;clearTimeout(expiryTimer);session='';books=[];idx=screen=0;last=null;person=product=bank=month=period='';filter='all';$('dlg').close();$('dlg').innerHTML='';$('menu').innerHTML='';$('status').textContent='';signIn()
 }
 function signOut(){
  const old=session;
  endSession();
  if(old)api('logout',{token:old}).catch(()=>{})
 }
+let sdkReady;
+function loadTelegram(){
+ if(window.Telegram?.Login)return Promise.resolve();
+ if(!sdkReady)sdkReady=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');script.src='https://oauth.telegram.org/js/telegram-login.js?6';
+  script.async=true;script.onload=()=>resolve();script.onerror=()=>{sdkReady=null;script.remove();reject(Error())};document.head.append(script)
+ });
+ return sdkReady
+}
+async function prepareTelegram(step){
+ tgOptions=null;
+ try{
+  const [cfg]=await Promise.all([api('telegramConfig'),loadTelegram()]);
+  if(step===loginAttempt&&$('tgLogin')&&cfg.client_id&&cfg.nonce&&cfg.proof)tgOptions=cfg
+ }catch{}
+}
+function loginViaTelegram(){
+ const step=loginAttempt,cfg=tgOptions,btn=$('tgLogin'),error=$('authError'),emailButton=$('login').querySelector('.cta');
+ if(!cfg||!window.Telegram?.Login){error.textContent='Telegram ещё не подключился. Попробуйте через несколько секунд или войдите по почте.';prepareTelegram(step);return}
+ error.textContent='';btn.disabled=emailButton.disabled=true;
+ function reset(message){
+  if(step!==loginAttempt)return;
+  tgJwt=tgProof='';btn.disabled=emailButton.disabled=false;error.textContent=message;prepareTelegram(step)
+ }
+ try{
+  window.Telegram.Login.auth({client_id:cfg.client_id,scope:['profile'],nonce:cfg.nonce,lang:'ru'},async result=>{
+   if(step!==loginAttempt||!$('tgLogin'))return;
+   if(!result?.id_token)return reset(result?.error==='popup_closed'?'Вход отменён.':'Telegram не подтвердил вход. Разрешите всплывающие окна или войдите по почте.');
+   try{
+    const loaded=await api('load',{tgJwt:result.id_token,proof:cfg.proof});
+    if(step!==loginAttempt)return;
+    tgJwt=result.id_token;tgProof=cfg.proof;tgOptions=null;books=loaded;books.forEach(x=>extend(x.body));
+    clearTimeout(expiryTimer);expiryTimer=setTimeout(endSession,3600000);render();scrollTo(0,0)
+   }catch(e){reset('Не удалось войти. Проверьте, что выбран один из двух подключённых аккаунтов, или войдите по почте.')}
+  })
+ }catch{reset('Разрешите всплывающие окна для Telegram или войдите по почте.')}
+}
+
 function signIn(address=''){
  const step=++loginAttempt;
  $('view').innerHTML=`<section class="login"><div class="mark"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h22v17H5zM5 14h22M19 20h4"/></svg></div><h1>Мои платежи</h1>
- <p class="muted">${address?'Если у вас есть доступ, код придёт на '+esc(address)+'.':'Войдите по коду из письма, чтобы открыть свои обязательства и календарь.'}</p>
- <form class="card" id="login">${address?'<label>Код из письма<input id="passcode" required inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9]{6,10}" placeholder="Введите код"></label>':'<label>Электронная почта<input id="mail" type="email" autocomplete="email" required maxlength="254" placeholder="name@example.com"></label>'}
+ <p class="muted">${address?'Если у вас есть доступ, код придёт на '+esc(address)+'.':'Войдите, чтобы посмотреть ближайшие платежи и обязательства.'}</p>
+ <form class="card" id="login">
+ ${address?'':'<button id="tgLogin" class="tgLogin" type="button" onclick="loginViaTelegram()"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 3 2 11q-1.4.7.2 1.3l4.9 1.6L18 7l-8.5 8v4.7l3.1-3.1 5.4 4q1.1.7 1.4-.9l3-15.4Q22.6 2.4 21 3Z"/></svg>Войти через Telegram</button><div class="or">или по почте</div>'}${address?'<label>Код из письма<input id="passcode" required inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9]{6,10}" placeholder="Введите код"></label>':'<label>Электронная почта<input id="mail" type="email" autocomplete="email" required maxlength="254" placeholder="name@example.com"></label>'}
  <small role="alert" id="authError"></small><button class="cta">${address?'Войти':'Получить код'}</button>
  ${address?'<button type="button" class="change" onclick="signIn()">Изменить почту или запросить новый код</button>':''}</form>
  <small>Доступ только для участников. Сеанс действует до закрытия или обновления страницы, максимум один час.</small></section>`
+ if(!address)prepareTelegram(step);
  $('login').onsubmit=async e=>{
  e.preventDefault();
  const submit=e.currentTarget.querySelector('.cta');if(submit.disabled)return;
- submit.disabled=true;$('authError').textContent='';
+ submit.disabled=true;if($('tgLogin'))$('tgLogin').disabled=true;$('authError').textContent='';
  try{
  if(!address){const email=val('mail').toLowerCase();await api('send',{email});if(step===loginAttempt)signIn(email);return}
  const result=await api('verify',{email:address,code:val('passcode')});if(step!==loginAttempt)return;
@@ -62,7 +103,7 @@ function signIn(address=''){
  const loaded=await api('load');if(step!==loginAttempt)return;
  books=loaded;books.forEach(x=>extend(x.body));render();scrollTo(0,0)
  }catch(err){if(step===loginAttempt){session='';clearTimeout(expiryTimer);$('authError').textContent=err.message==='Failed to fetch'?'Нет соединения с сервером. Повторите попытку.':err.message}}
- finally{submit.disabled=false}
+ finally{submit.disabled=false;if(step===loginAttempt&&$('tgLogin'))$('tgLogin').disabled=false}
  }
 }
 window.addEventListener('pageshow',e=>{if(e.persisted&&!seed)endSession()});
