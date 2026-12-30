@@ -28,16 +28,16 @@ let books=[],idx=0,screen=0,filter='all',period='',bank='',month='',busy=false,l
 const book=()=>books[idx].body,all=()=>visible().flatMap(({rows,i})=>rows.map((r,j)=>({...r,i,j}))).sort((a,b)=>a.date.localeCompare(b.date));
 const opt=(items,chosen)=>Object.entries(items).map(([k,v])=>`<option value="${esc(k)}" ${k===chosen?'selected':''}>${esc(v)}</option>`).join('');
 function toast(s){$('status').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('status').textContent='',3200)}
-let tgJwt='',tgProof='',tgOptions=null;
+let tgLoginData=null,tgOptions=null;
 let tgLaunch=new URLSearchParams(location.hash.slice(1)).get('tgWebAppData')||'';if(tgLaunch)history.replaceState(null,'',location.pathname);let session='',expiryTimer,loginAttempt=0;
 async function api(action,params={}){
- const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',credentials:'omit',body:JSON.stringify({initData:tgLaunch,tgJwt,proof:tgProof,token:session,action,...params})});
- if(res.status===401&&(session||tgJwt||tgLaunch)&&action!=='logout'){endSession();throw Error('Сеанс истёк. Войдите заново.')}
+ const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',credentials:'omit',body:JSON.stringify({initData:tgLaunch,tgLogin:tgLoginData,token:session,action,...params})});
+ if(res.status===401&&(session||tgLoginData||tgLaunch)&&action!=='logout'){endSession();throw Error('Сеанс истёк. Войдите заново.')}
  if(!res.ok)throw Error(res.status===409?'Данные уже изменились. Обновите страницу.':res.status===429?'Слишком много попыток. Повторите позже.':res.status===401?'Код неверный или истёк. Проверьте последнее письмо.':res.status===502?'Сервис временно недоступен. Проверьте настройки почты и соединение.':'Не удалось выполнить запрос. Код '+res.status);
  return res.json()
 }
 function endSession(){
- tgJwt=tgProof=tgLaunch='';tgOptions=null;clearTimeout(expiryTimer);session='';books=[];idx=screen=0;last=null;person=product=bank=month=period='';filter='all';$('dlg').close();$('dlg').innerHTML='';$('menu').innerHTML='';$('status').textContent='';signIn()
+ tgLoginData=null;tgLaunch='';tgOptions=null;clearTimeout(expiryTimer);session='';books=[];idx=screen=0;last=null;person=product=bank=month=period='';filter='all';$('dlg').close();$('dlg').innerHTML='';$('menu').innerHTML='';$('status').textContent='';signIn()
 }
 function signOut(){
  const old=session;
@@ -48,7 +48,7 @@ let sdkReady;
 function loadTelegram(){
  if(window.Telegram?.Login)return Promise.resolve();
  if(!sdkReady)sdkReady=new Promise((resolve,reject)=>{
-  const script=document.createElement('script');script.src='https://oauth.telegram.org/js/telegram-login.js?6';
+  const script=document.createElement('script');script.src='https://telegram.org/js/telegram-widget.js?22';
   script.async=true;script.onload=()=>resolve();script.onerror=()=>{sdkReady=null;script.remove();reject(Error())};document.head.append(script)
  });
  return sdkReady
@@ -57,7 +57,7 @@ async function prepareTelegram(step){
  tgOptions=null;
  try{
   const [cfg]=await Promise.all([api('telegramConfig'),loadTelegram()]);
-  if(step===loginAttempt&&$('tgLogin')&&cfg.client_id&&cfg.nonce&&cfg.proof)tgOptions=cfg
+  if(step===loginAttempt&&$('tgLogin')&&cfg.client_id)tgOptions=cfg
  }catch{}
 }
 function loginViaTelegram(){
@@ -66,16 +66,16 @@ function loginViaTelegram(){
  error.textContent='';btn.disabled=emailButton.disabled=true;
  function reset(message){
   if(step!==loginAttempt)return;
-  tgJwt=tgProof='';btn.disabled=emailButton.disabled=false;error.textContent=message;prepareTelegram(step)
+  tgLoginData=null;btn.disabled=emailButton.disabled=false;error.textContent=message;prepareTelegram(step)
  }
  try{
-  window.Telegram.Login.auth({client_id:cfg.client_id,scope:['profile'],nonce:cfg.nonce,lang:'ru'},async result=>{
+  window.Telegram.Login.auth({bot_id:cfg.client_id,lang:'ru'},async result=>{
    if(step!==loginAttempt||!$('tgLogin'))return;
-   if(!result?.id_token)return reset(result?.error==='popup_closed'?'Вход отменён.':'Telegram не подтвердил вход. Разрешите всплывающие окна или войдите по почте.');
+   if(!result?.hash)return reset(result?.error==='popup_closed'?'Вход отменён.':'Telegram не подтвердил вход. Разрешите всплывающие окна или войдите по почте.');
    try{
-    const loaded=await api('load',{tgJwt:result.id_token,proof:cfg.proof});
+    const loaded=await api('load',{tgLogin:result});
     if(step!==loginAttempt)return;
-    tgJwt=result.id_token;tgProof=cfg.proof;tgOptions=null;books=loaded;books.forEach(x=>extend(x.body));
+    tgLoginData=result;tgOptions=null;books=loaded;books.forEach(x=>extend(x.body));
     clearTimeout(expiryTimer);expiryTimer=setTimeout(endSession,3600000);render();scrollTo(0,0)
    }catch(e){reset('Не удалось войти. Проверьте, что выбран один из двух подключённых аккаунтов, или войдите по почте.')}
   })
